@@ -1,0 +1,37 @@
+CREATE DATABASE IF NOT EXISTS expense_tracker_final;
+USE expense_tracker_final;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100) UNIQUE NOT NULL,
+  email VARCHAR(150),
+  password VARCHAR(255) NOT NULL,
+  remember_token VARCHAR(100) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS records (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(255),
+  amount DECIMAL(12,2),
+  category VARCHAR(100),
+  type ENUM('income','expense') NOT NULL,
+  date DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS budget (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  monthly_budget DECIMAL(12,2) DEFAULT 0,
+  goal_amount DECIMAL(12,2) DEFAULT 0,
+  goal_date DATE DEFAULT NULL,
+  current_savings DECIMAL(12,2) DEFAULT 0,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- If tables already exist, add the new columns
+ALTER TABLE users ADD COLUMN IF NOT EXISTS remember_token VARCHAR(100) DEFAULT NULL;
+ALTER TABLE budget ADD COLUMN IF NOT EXISTS current_savings DECIMAL(12,2) DEFAULT 0;
